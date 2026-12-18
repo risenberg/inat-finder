@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#17382b" />
+    <meta name="description" content="Find recently observed birds near you that are missing from your iNaturalist life list." />
+    <title>Birds Near Me · iNaturalist life-list finder</title>
+    <link rel="preconnect" href="https://api.inaturalist.org" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="nav" aria-label="Main navigation">
+        <a class="brand" href="#">Birds <span>Near Me</span></a>
+        <a class="about-link" href="#how-it-works">How it works</a>
+      </nav>
+      <div class="hero-copy">
+        <p class="eyebrow">Your next lifer may be close by</p>
+        <h1>Find birds you<br /><em>haven't seen yet.</em></h1>
+        <p class="intro">Compare recent bird sightings around you with your iNaturalist life list—no sign-in required.</p>
+      </div>
+    </header>
+
+    <main>
+      <section class="search-panel" aria-labelledby="search-heading">
+        <form id="search-form">
+          <div class="panel-heading">
+            <div>
+              <span class="step">01</span>
+              <h2 id="search-heading">Plan your search</h2>
+            </div>
+            <p>Public iNaturalist data only</p>
+          </div>
+
+          <div class="form-grid">
+            <label class="field username-field">
+              <span>iNaturalist username</span>
+              <input id="username" name="username" autocomplete="username" placeholder="e.g. birdwatcher" required />
+              <small>We use this to build your observed-species list.</small>
+            </label>
+
+            <fieldset class="location-field">
+              <legend>Your location</legend>
+              <div class="coordinates">
+                <label><span>Latitude</span><input id="latitude" name="latitude" type="number" min="-90" max="90" step="any" placeholder="43.2389" required /></label>
+                <label><span>Longitude</span><input id="longitude" name="longitude" type="number" min="-180" max="180" step="any" placeholder="76.8897" required /></label>
+              </div>
+              <div class="location-actions">
+                <button class="location-button" id="use-location" type="button"><span aria-hidden="true">⌖</span> Use my location</button>
+                <button class="location-button" id="open-map" type="button"><span aria-hidden="true">▧</span> Select on map</button>
+              </div>
+              <small id="location-status" aria-live="polite">Coordinates stay in your browser.</small>
+            </fieldset>
+
+            <label class="field">
+              <span>Search radius</span>
+              <div class="input-suffix"><input id="radius" name="radius" type="number" min="1" max="200" value="25" required /><b>km</b></div>
+            </label>
+
+            <label class="field">
+              <span>Observed within</span>
+              <select id="period" name="period">
+                <option value="7">Past 7 days</option>
+                <option value="14">Past 14 days</option>
+                <option value="30" selected>Past 30 days</option>
+                <option value="90">Past 3 months</option>
+                <option value="180">Past 6 months</option>
+                <option value="365">Past year</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Rank results by</span>
+              <select id="ranking" name="ranking">
+                <option value="count">Number of observations</option>
+                <option value="distance">Closest observation</option>
+                <option value="recent">Last seen</option>
+              </select>
+            </label>
+          </div>
+
+          <section id="map-picker" class="map-picker" hidden aria-labelledby="map-heading">
+            <div class="map-picker-heading">
+              <div><h3 id="map-heading">Choose your search center</h3><p>Click anywhere on the map or drag the marker.</p></div>
+              <button id="close-map" type="button" aria-label="Close map">Done</button>
+            </div>
+            <div id="location-map" aria-label="Interactive location selection map"></div>
+          </section>
+
+          <div class="form-footer">
+            <label class="checkbox"><input id="research-only" name="researchOnly" type="checkbox" checked /><span>Research-grade sightings only</span></label>
+            <button class="submit-button" type="submit">Find missing birds <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+      </section>
+
+      <section id="results-section" class="results-section" hidden aria-labelledby="results-heading">
+        <div class="results-heading">
+          <div>
+            <p class="eyebrow">Possibilities nearby</p>
+            <h2 id="results-heading">Birds missing from your list</h2>
+          </div>
+          <p id="result-summary" aria-live="polite"></p>
+        </div>
+        <div id="status" class="status" role="status"></div>
+        <div id="results" class="bird-grid"></div>
+        <button id="show-more" class="show-more" type="button" hidden>Show more birds</button>
+      </section>
+
+      <section id="how-it-works" class="how-it-works">
+        <p class="eyebrow">A simple comparison</p>
+        <h2>Two lists. One useful answer.</h2>
+        <div class="steps">
+          <article><b>01</b><h3>Read your life list</h3><p>We collect the bird species attached to your public iNaturalist observations.</p></article>
+          <article><b>02</b><h3>Scan nearby sightings</h3><p>We find species reported within your chosen distance and date range.</p></article>
+          <article><b>03</b><h3>Reveal what's missing</h3><p>The overlap is removed, leaving nearby species that could be new for you.</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Built with the public <a href="https://www.inaturalist.org/pages/api+reference" target="_blank" rel="noreferrer">iNaturalist API</a>. Not affiliated with iNaturalist.</p>
+    </footer>
+  </body>
+</html>
